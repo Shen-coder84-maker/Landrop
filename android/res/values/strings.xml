@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LanDrop 快传</string>
+    <string name="send_to">发送到</string>
+    <string name="searching">正在搜索设备…</string>
+    <string name="pick_file">＋ 添加文件</string>
+    <string name="send">发送</string>
+    <string name="received">已接收</string>
+    <string name="refresh">搜索</string>
+    <string name="copy_addr">复制地址</string>
+</resources>

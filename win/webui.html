@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LanDrop 局域网快传</title>
+<style>
+  :root{
+    --bg:#f5f7fa; --card:#ffffff; --line:#e8ecf1; --text:#111827; --sub:#6b7280;
+    --accent:#2563eb; --accent-soft:#eff4ff; --ok:#16a34a; --warn:#f59e0b; --err:#ef4444;
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:"Microsoft YaHei UI","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:14px;-webkit-font-smoothing:antialiased;
+  }
+  button{font-family:inherit;font-size:13px;cursor:pointer;border:none;background:none;color:inherit}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#d7dde6;border-radius:8px;border:3px solid transparent;background-clip:content-box}
+  ::-webkit-scrollbar-thumb:hover{background:#c2cad6;background-clip:content-box}
+
+  .app{max-width:1180px;margin:0 auto;padding:18px 20px 26px;display:flex;flex-direction:column;gap:16px;height:100%;overflow:auto}
+
+  header{display:flex;align-items:center;gap:12px}
+  .logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(145deg,#3b82f6,#2563eb);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(37,99,235,.28);flex:0 0 auto}
+  .logo svg{width:22px;height:22px}
+  .brand h1{margin:0;font-size:16px;font-weight:700;letter-spacing:.2px}
+  .brand p{margin:2px 0 0;font-size:12px;color:var(--sub)}
+  .me{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .pill{display:flex;align-items:center;gap:7px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12px;color:#374151;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(22,163,74,.15)}
+  .icon-btn{width:36px;height:36px;border-radius:10px;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;transition:.15s}
+  .icon-btn:hover{background:#f8fafc;border-color:#d5dce6}
+  .icon-btn svg{width:18px;height:18px;stroke:#4b5563}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:stretch;flex:1;min-height:0}
+  @media (max-width:880px){.grid{grid-template-columns:1fr}}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 28px -16px rgba(16,24,40,.16);display:flex;flex-direction:column;min-height:0;height:100%}
+  .card-hd{display:flex;align-items:center;gap:8px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .card-hd h2{margin:0;font-size:14px;font-weight:700}
+  .card-hd .hint{font-size:12px;color:var(--sub)}
+  .card-hd .right{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .card-bd{padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;min-height:0;flex:1}
+
+  .ghost{border:1px solid var(--line);border-radius:9px;padding:6px 11px;font-size:12px;color:#374151;background:#fff;transition:.15s}
+  .ghost:hover{background:#f8fafc;border-color:#cfd8e3}
+  .ghost.link{border:none;color:var(--accent);padding:4px 6px}
+  .ghost.link:hover{background:var(--accent-soft)}
+
+  .devices{display:flex;flex-direction:column;gap:8px;max-height:158px;overflow:auto}
+  .dev{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:11px;padding:9px 11px;cursor:pointer;transition:.15s;background:#fff}
+  .dev:hover{border-color:#c7d2fe;background:#fafbff}
+  .dev.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+  .dev .avatar{width:32px;height:32px;border-radius:9px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .dev.on .avatar{background:#dbeafe}
+  .dev .avatar svg{width:17px;height:17px;stroke:#475569}
+  .dev.on .avatar svg{stroke:var(--accent)}
+  .dev .nm{font-size:13px;font-weight:600;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dev .ip{font-size:11px;color:var(--sub);margin-top:1px}
+  .dev .tag{margin-left:auto;font-size:11px;color:var(--sub);background:#f3f5f8;border-radius:6px;padding:2px 7px}
+  .dev.on .tag{background:#fff;color:var(--accent)}
+
+  .drop{border:1.5px dashed #cbd5e1;border-radius:12px;padding:20px 14px;text-align:center;transition:.15s;background:#fcfdfe;cursor:pointer;flex:1;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+  .drop svg{width:26px;height:26px;stroke:#94a3b8;margin-bottom:6px}
+  .drop.over svg{stroke:var(--accent)}
+  .drop b{font-size:13px;font-weight:600;color:#1f2937}
+  .drop span{display:block;font-size:12px;color:var(--sub);margin-top:3px}
+
+  .queue{display:flex;flex-direction:column;gap:7px;max-height:170px;overflow:auto}
+  .q{display:flex;align-items:center;gap:9px;background:#f8fafc;border-radius:10px;padding:8px 10px}
+  .q .nm{font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;min-width:0}
+  .q .sz{font-size:11px;color:var(--sub);flex:0 0 auto}
+  .q .x{width:20px;height:20px;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#9aa3af;flex:0 0 auto}
+  .q .x:hover{background:#eef2f7;color:var(--err)}
+
+  .send-row{display:flex;align-items:center;gap:10px;margin-top:auto}
+  .primary{background:var(--accent);color:#fff;border-radius:10px;padding:10px 22px;font-size:13.5px;font-weight:600;transition:.15s;box-shadow:0 6px 14px -6px rgba(37,99,235,.6)}
+  .primary:hover{background:#1d4ed8}
+  .primary:disabled{background:#c9d3e0;box-shadow:none;cursor:not-allowed}
+  .status{font-size:12px;color:var(--sub);margin-left:auto}
+
+  .prog{height:6px;border-radius:99px;background:#eef2f7;overflow:hidden}
+  .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3b82f6,#2563eb);border-radius:99px;transition:width .2s}
+
+  .files{display:flex;flex-direction:column;gap:2px;min-height:60px;flex:1;overflow:auto}
+  .f{display:flex;align-items:center;gap:11px;padding:9px 8px;border-radius:10px;transition:.12s}
+  .f:hover{background:#f8fafc}
+  .f .fico{width:34px;height:34px;border-radius:9px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;flex:0 0 auto;font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase}
+  .f .meta{min-width:0;flex:1}
+  .f .nm{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .f .sub{font-size:11px;color:var(--sub);margin-top:2px}
+  .f .act{display:flex;gap:2px;opacity:0;transition:.12s}
+  .f:hover .act{opacity:1}
+  .f .act button{padding:5px 9px;border-radius:7px;font-size:12px;color:#4b5563}
+  .f .act button:hover{background:#eef2f7;color:#111827}
+  .f .act button.del:hover{background:#fef2f2;color:var(--err)}
+
+  .empty{padding:26px 10px;text-align:center;color:#9aa3af;font-size:12.5px}
+  .empty svg{width:30px;height:30px;stroke:#cbd5e1;margin-bottom:8px}
+
+  .toasts{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;gap:8px;z-index:99;pointer-events:none}
+  .toast{background:#111827;color:#fff;padding:9px 16px;border-radius:10px;font-size:12.5px;box-shadow:0 10px 26px -10px rgba(0,0,0,.5);animation:up .22s ease;max-width:70vw}
+  .toast.err{background:#b91c1c}
+  .toast.ok{background:#15803d}
+  @keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  .mask{position:fixed;inset:0;background:rgba(15,23,42,.34);display:none;align-items:center;justify-content:center;z-index:50;backdrop-filter:blur(2px)}
+  .mask.show{display:flex}
+  .modal{width:min(460px,92vw);background:#fff;border-radius:16px;box-shadow:0 24px 60px -18px rgba(15,23,42,.45);overflow:hidden;animation:pop .18s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+  .modal h3{margin:0;padding:16px 18px;font-size:14px;border-bottom:1px solid var(--line)}
+  .modal .body{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+  .row{display:flex;align-items:center;gap:10px}
+  .row label{width:74px;font-size:12.5px;color:#4b5563;flex:0 0 auto}
+  input[type=text]{flex:1;min-width:0;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12.5px;font-family:inherit;color:var(--text);outline:none;transition:.15s}
+  input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+  .switch{width:38px;height:21px;border-radius:99px;background:#d7dde6;position:relative;transition:.18s;flex:0 0 auto;cursor:pointer}
+  .switch::after{content:"";position:absolute;width:17px;height:17px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+  .switch.on{background:var(--accent)}
+  .switch.on::after{left:19px}
+  .modal .foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 18px;border-top:1px solid var(--line);background:#fafbfc}
+  .modal .foot .ghost{padding:8px 16px}
+  .modal .foot .primary{padding:8px 18px;box-shadow:none}
+  .note{font-size:11.5px;color:#9aa3af;line-height:1.6}
+  code{background:#f3f5f8;border-radius:5px;padding:1px 5px;font-size:11.5px;font-family:Consolas,monospace;color:#334155}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>
+      </svg>
+    </div>
+    <div class="brand">
+      <h1>LanDrop 局域网快传</h1>
+      <p>同一 Wi-Fi / 局域网内，终端之间秒传文件</p>
+    </div>
+    <div class="me">
+      <div class="pill" id="mePill"><span class="dot"></span><span id="meText">本机</span></div>
+      <button class="icon-btn" id="btnRefresh" title="刷新设备">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg>
+      </button>
+      <button class="icon-btn" id="btnSetting" title="设置">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 4.6 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.2-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 11 4.6a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.2l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 19.4 11a2 2 0 1 1 0 4z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- 发送 -->
+    <section class="card">
+      <div class="card-hd">
+        <h2>发送文件</h2>
+        <span class="hint" id="devHint">正在搜索设备…</span>
+        <div class="right"><button class="ghost" id="btnScan">重新搜索</button></div>
+      </div>
+      <div class="card-bd">
+        <div class="devices" id="devices">
+          <div class="empty">正在搜索局域网内的设备…</div>
+        </div>
+        <div class="drop" id="drop">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 5v12"/></svg>
+          <b>点击选择文件</b>
+          <span>或将文件拖拽到这里，支持多选</span>
+          <input type="file" id="fileInput" multiple hidden>
+        </div>
+        <div class="queue" id="queue" hidden></div>
+        <div class="prog" id="progBox" hidden><i id="progBar"></i></div>
+        <div class="send-row">
+          <button class="primary" id="btnSend" disabled>发送</button>
+          <div class="status" id="status"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 接收 -->
+    <section class="card">
+      <div class="card-hd">
+        <h2>已接收</h2>
+        <span class="hint" id="dirHint"></span>
+        <div class="right">
+          <button class="ghost" id="btnOpenDir">打开文件夹</button>
+          <button class="ghost" id="btnReload">刷新</button>
+        </div>
+      </div>
+      <div class="card-bd">
+        <div class="files" id="files"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="mask" id="mask">
+  <div class="modal">
+    <h3>设置</h3>
+    <div class="body">
+      <div class="row"><label>本机名称</label><input type="text" id="setName" maxlength="24"></div>
+      <div class="row"><label>接收文件夹</label><input type="text" id="setDir"><button class="ghost" id="btnPickDir">选择</button></div>
+      <div class="row"><label>开机自启</label><div class="switch" id="setAuto"></div><span class="note">随系统启动，常驻任务栏</span></div>
+      <div class="row"><label>本机地址</label><input type="text" id="setAddr" readonly><button class="ghost" id="btnCopyAddr">复制</button></div>
+      <div class="row"><label>防火墙</label><button class="ghost" id="btnFirewall">放行局域网访问</button></div>
+      <div class="note">手机端在浏览器打开上方地址也可直接发送文件；若设备搜不到，请确认处于同一网段、且已放行防火墙。</div>
+    </div>
+    <div class="foot">
+      <button class="ghost" id="btnQuit">退出程序</button>
+      <button class="ghost" id="btnCancel">关闭</button>
+      <button class="primary" id="btnSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const api = async (path, opt) => {
+  const r = await fetch(path, opt);
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+  return r.json();
+};
+const fmt = n => {
+  if (n < 1024) return n + ' B';
+  const u = ['KB','MB','GB','TB']; let i = -1;
+  do { n /= 1024; i++; } while (n >= 1024 && i < 3);
+  return n.toFixed(n >= 100 ? 0 : 1) + ' ' + u[i];
+};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const timeStr = ts => {
+  const d = new Date(ts * 1000), now = new Date();
+  const sameDay = d.toDateString() === now.toDateString();
+  const p = n => String(n).padStart(2, '0');
+  return sameDay ? `今天 ${p(d.getHours())}:${p(d.getMinutes())}` : `${d.getMonth()+1}月${d.getDate()}日 ${p(d.getHours())}:${p(d.getMinutes())}`;
+};
+
+function toast(msg, type = '') {
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = '.25s'; setTimeout(() => el.remove(), 260); }, 2600);
+}
+
+/* ---------------- 状态 ---------------- */
+let devices = [], selectedDev = null, queue = [], state = {}, lastFileKey = '';
+
+async function loadState() {
+  state = await api('/api/state');
+  $('#meText').textContent = `${state.name} · ${state.ip}:${state.port}`;
+  $('#dirHint').textContent = state.receive_dir.replace(/^.*[\\/]/, '') + ' 目录';
+  lastFileKey = '';
+}
+
+/* ---------------- 设备 ---------------- */
+const PLAT = {
+  windows: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8"/><path d="M12 16v4"/></svg>',
+  android: '<svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 19h2"/></svg>'
+};
+
+function renderDevices() {
+  const box = $('#devices');
+  if (!devices.length) {
+    box.innerHTML = `<div class="empty">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/></svg>
+      <div>暂未发现设备</div>
+      <div style="margin-top:4px">请确认对方已打开 LanDrop，且在同一 Wi-Fi / 局域网</div></div>`;
+    $('#devHint').textContent = '未发现设备';
+    return;
+  }
+  $('#devHint').textContent = `发现 ${devices.length} 台设备`;
+  box.innerHTML = devices.map(d => `
+    <div class="dev ${selectedDev && selectedDev.id === d.id ? 'on' : ''}" data-id="${esc(d.id)}">
+      <div class="avatar">${PLAT[d.platform] || PLAT.windows}</div>
+      <div style="min-width:0">
+        <div class="nm">${esc(d.name || '未命名设备')}</div>
+        <div class="ip">${esc(d.ip)}</div>
+      </div>
+      <span class="tag">${d.platform === 'android' ? '安卓' : 'Windows'}</span>
+    </div>`).join('');
+  box.querySelectorAll('.dev').forEach(el => el.onclick = () => {
+    selectedDev = devices.find(d => d.id === el.dataset.id);
+    renderDevices(); updateSendBtn();
+  });
+}
+
+async function scan() {
+  $('#devHint').textContent = '正在搜索…';
+  try {
+    const r = await api('/api/scan', { method: 'POST' });
+    devices = r.devices || [];
+    if (selectedDev && !devices.some(d => d.id === selectedDev.id)) selectedDev = devices[0] || null;
+    if (!selectedDev && devices.length === 1) selectedDev = devices[0];
+  } catch (e) { toast('搜索失败：' + e.message, 'err'); }
+  renderDevices(); updateSendBtn();
+}
+
+/* ---------------- 选择文件 ---------------- */
+$('#drop').onclick = () => $('#fileInput').click();
+$('#fileInput').onchange = e => { addFiles([...e.target.files]); e.target.value = ''; };
+['dragenter', 'dragover'].forEach(t => $('#drop').addEventListener(t, e => { e.preventDefault(); $('#drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(t => $('#drop').addEventListener(t, e => { e.preventDefault(); if (t === 'dragleave' && e.relatedTarget) return; $('#drop').classList.remove('over'); }));
+$('#drop').addEventListener('drop', e => addFiles([...e.dataTransfer.files]));
+window.addEventListener('dragover', e => e.preventDefault());
+window.addEventListener('drop', e => e.preventDefault());
+
+function addFiles(list) {
+  for (const f of list) {
+    if (queue.some(q => q.file.name === f.name && q.file.size === f.size)) continue;
+    queue.push({ file: f });
+  }
+  renderQueue();
+}
+
+function renderQueue() {
+  const box = $('#queue');
+  box.hidden = queue.length === 0;
+  box.innerHTML = queue.map((q, i) => `
+    <div class="q">
+      <div class="nm">${esc(q.file.name)}</div>
+      <div class="sz">${fmt(q.file.size)}</div>
+      <div class="x" data-i="${i}"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+    </div>`).join('');
+  box.querySelectorAll('.x').forEach(el => el.onclick = () => { queue.splice(+el.dataset.i, 1); renderQueue(); updateSendBtn(); });
+  updateSendBtn();
+}
+
+function updateSendBtn() {
+  $('#btnSend').disabled = !(selectedDev && queue.length) || busy;
+}
+
+/* ---------------- 发送 ---------------- */
+let busy = false;
+
+$('#btnSend').onclick = async () => {
+  if (busy || !selectedDev || !queue.length) return;
+  busy = true; updateSendBtn();
+  const dev = selectedDev;
+  const items = [...queue];
+  queue = []; renderQueue();
+  $('#progBox').hidden = false;
+  let okCount = 0;
+
+  for (let i = 0; i < items.length; i++) {
+    const f = items[i].file;
+    const prefix = items.length > 1 ? `(${i + 1}/${items.length}) ` : '';
+    try {
+      const prep = await api('/api/prepare', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ip: dev.ip, port: dev.port || 39221, name: f.name, size: f.size })
+      });
+      const txid = prep.txid;
+      $('#status').textContent = `${prefix}正在发送 ${f.name}`;
+      setProg(0);
+      const upload = fetch(`/api/put?txid=${txid}`, { method: 'POST', body: f })
+        .then(r => r.json());
+      // 轮询进度
+      let stopped = false;
+      const timer = setInterval(async () => {
+        if (stopped) return;
+        try {
+          const t = await api('/api/tx?txid=' + txid);
+          if (t.size) setProg(t.sent / t.size);
+        } catch (e) {}
+      }, 260);
+      const res = await upload;
+      stopped = true; clearInterval(timer);
+      if (!res.ok) throw new Error(res.error || '发送失败');
+      setProg(1);
+      okCount++;
+    } catch (e) {
+      toast(`「${f.name}」发送失败：${e.message}`, 'err');
+    }
+  }
+  $('#status').textContent = okCount === items.length ? '发送完成' : `${okCount}/${items.length} 成功`;
+  toast(okCount === items.length ? `已发送 ${okCount} 个文件到「${dev.name}」` : `部分文件发送失败`, okCount === items.length ? 'ok' : 'err');
+  setTimeout(() => { $('#progBox').hidden = true; setProg(0); $('#status').textContent = ''; }, 1400);
+  busy = false; updateSendBtn();
+};
+
+function setProg(v) { $('#progBar').style.width = Math.round(v * 100) + '%'; }
+
+/* ---------------- 接收列表 ---------------- */
+const EXT = { pdf:'PDF', doc:'DOC', docx:'DOC', xls:'XLS', xlsx:'XLS', ppt:'PPT', pptx:'PPT', zip:'ZIP', rar:'RAR', '7z':'7Z', png:'IMG', jpg:'IMG', jpeg:'IMG', gif:'IMG', mp4:'MP4', mov:'MOV', mp3:'MP3', txt:'TXT', apk:'APK', exe:'EXE', json:'JSON', csv:'CSV', md:'MD' };
+const fileIcon = name => { const e = (name.split('.').pop() || '').toLowerCase(); return EXT[e] || e.slice(0, 4) || 'FILE'; };
+
+async function loadFiles(force) {
+  try {
+    const r = await api('/api/files');
+    const files = r.files || [];
+    const key = files.map(f => f.id + f.mtime).join('|');
+    if (!force && key === lastFileKey) return;
+    const isNew = lastFileKey && files.length > 0 && !files.some(f => lastFileKey.includes(f.id + f.mtime));
+    lastFileKey = key;
+    const box = $('#files');
+    if (!files.length) {
+      box.innerHTML = `<div class="empty">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>
+        <div>还没有收到文件</div><div style="margin-top:4px">其他设备发来的文件会出现在这里</div></div>`;
+      return;
+    }
+    box.innerHTML = files.map(f => `
+      <div class="f">
+        <div class="fico">${fileIcon(f.name)}</div>
+        <div class="meta">
+          <div class="nm" title="${esc(f.name)}">${esc(f.name)}</div>
+          <div class="sub">${fmt(f.size)} · ${timeStr(f.mtime)}</div>
+        </div>
+        <div class="act">
+          <button data-a="open" data-id="${esc(f.id)}">打开</button>
+          <button data-a="saveas" data-id="${esc(f.id)}">另存为</button>
+          <button data-a="reveal" data-id="${esc(f.id)}">定位</button>
+          <button class="del" data-a="delete" data-id="${esc(f.id)}">删除</button>
+        </div>
+      </div>`).join('');
+    box.querySelectorAll('button[data-a]').forEach(b => b.onclick = () => fileAction(b.dataset.a, b.dataset.id));
+  } catch (e) {}
+}
+
+async function fileAction(action, id) {
+  if (action === 'delete' && !confirm(`确定删除「${id}」？`)) return;
+  try {
+    if (action === 'saveas') toast('请在弹出的窗口中选择保存位置…');
+    const r = await api('/api/file/action', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, id })
+    });
+    if (r.canceled) return;
+    if (action === 'saveas') toast('已另存为：' + r.path, 'ok');
+    if (action === 'delete') { toast('已删除'); loadFiles(true); }
+  } catch (e) { toast('操作失败：' + e.message, 'err'); }
+}
+
+/* ---------------- 设置 ---------------- */
+$('#btnSetting').onclick = async () => {
+  await loadState();
+  $('#setName').value = state.name;
+  $('#setDir').value = state.receive_dir;
+  $('#setAddr').value = `http://${state.ip}:${state.port}/`;
+  $('#setAuto').classList.toggle('on', !!state.autostart);
+  $('#mask').classList.add('show');
+};
+$('#btnCancel').onclick = () => $('#mask').classList.remove('show');
+$('#mask').onclick = e => { if (e.target.id === 'mask') $('#mask').classList.remove('show'); };
+$('#setAuto').onclick = () => $('#setAuto').classList.toggle('on');
+$('#btnPickDir').onclick = async () => {
+  toast('请在弹出的窗口中选择文件夹…');
+  try { const r = await api('/api/pickdir', { method: 'POST' }); if (r.path) $('#setDir').value = r.path; } catch (e) {}
+};
+$('#btnCopyAddr').onclick = async () => {
+  try { await navigator.clipboard.writeText($('#setAddr').value); toast('地址已复制', 'ok'); } catch (e) { $('#setAddr').select(); }
+};
+$('#btnSave').onclick = async () => {
+  try {
+    const r = await api('/api/config', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: $('#setName').value.trim(), receive_dir: $('#setDir').value.trim(), autostart: $('#setAuto').classList.contains('on') })
+    });
+    state = r.state;
+    $('#mask').classList.remove('show');
+    toast('设置已保存', 'ok');
+    await loadState(); renderDevices(); loadFiles(true);
+  } catch (e) { toast('保存失败：' + e.message, 'err'); }
+};
+$('#btnFirewall').onclick = async () => {
+  try { await api('/api/firewall', { method: 'POST' }); toast('已请求放行防火墙，请在系统弹窗中允许', 'ok'); }
+  catch (e) { toast('操作失败：' + e.message, 'err'); }
+};
+$('#btnQuit').onclick = async () => {
+  if (!confirm('确定退出 LanDrop？退出后将无法接收文件。')) return;
+  try { await api('/api/quit', { method: 'POST' }); } catch (e) {}
+  setTimeout(() => window.close(), 400);
+};
+
+$('#btnScan').onclick = scan;
+$('#btnRefresh').onclick = () => { scan(); loadFiles(true); };
+$('#btnReload').onclick = () => loadFiles(true);
+$('#btnOpenDir').onclick = async () => { try { await api('/api/reveal-dir', { method: 'POST' }); } catch (e) {} };
+
+/* ---------------- 启动 ---------------- */
+(async function init() {
+  try { await loadState(); } catch (e) { toast('无法连接本机服务', 'err'); }
+  await scan();
+  loadFiles(true);
+  setInterval(() => loadFiles(false), 2200);
+  setInterval(scan, 15000);
+})();
+</script>
+</body>
+</html>
