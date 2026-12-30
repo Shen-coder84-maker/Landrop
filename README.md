@@ -9,13 +9,21 @@
 | --- | --- |
 | ![Windows 界面](dist/界面预览.png) | ![Android 界面](dist/安卓界面预览.png) |
 
-## 成品
+## 下载安装
 
-| 文件 | 说明 |
-| --- | --- |
-| `dist/LanDrop.exe` | Windows 免安装主程序（约 16 MB，无需 .NET / Python 环境） |
-| `dist/LanDrop.apk` | 安卓客户端 v1.2（minSdk 21 / Android 5.0+） |
-| `dist/界面预览.png` / `dist/安卓界面预览.png` | 两端界面截图 |
+安装程序以 **Release 附件**形式提供（不占仓库体积），点进最新 Release 在 **Assets** 里下载：
+
+👉 **[最新版本下载（Releases）](https://github.com/Shen-coder84-maker/Landrop/releases/latest)**
+
+| 平台 | 附件 | 说明 |
+| --- | --- | --- |
+| Windows | `LanDrop.exe`（约 16 MB） | 免安装主程序，无需 .NET / Python 环境，双击即用 |
+| Android | `LanDrop.apk`（约 71 KB） | 安卓客户端 v1.2（minSdk 21 / Android 5.0+） |
+
+当前版本直达：[v1.2 Release](https://github.com/Shen-coder84-maker/Landrop/releases/tag/v1.2) ·
+`LanDrop.exe` → `releases/download/v1.2/LanDrop.exe` · `LanDrop.apk` → `releases/download/v1.2/LanDrop.apk`
+
+> 仓库源码里不含二进制；`dist/` 仅保留界面截图。打完源码后执行 `git tag v1.x && git push origin v1.x`，`.github/workflows/release.yml` 会自动创建 Release 并把 `dist/` 下的 exe、apk 作为附件上传。
 
 ## 功能
 
@@ -101,6 +109,8 @@ cd android
 bash build_apk.sh
 # 产物：dist/LanDrop.apk（首次运行会自动生成签名证书 landrop.jks）
 ```
+
+> `dist/LanDrop.exe` 与 `dist/LanDrop.apk` 已加入 `.gitignore`，构建产物不进源码树，随 Release 附件分发。
 
 脚本特点：不依赖 Gradle；编译失败会**硬终止**，且出包前用 dexdump 校验 `MainActivity / Net / Save / HttpServer` 四个类必须存在（防止"装上闪退"的坑）。
 

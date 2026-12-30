@@ -23,3 +23,7 @@ android/landrop.jks
 dist/README.md
 
 .workbuddy/
+
+# ---- 安装包不随源码提交，改由 Release 附件分发 ----
+dist/*.exe
+dist/*.apk
