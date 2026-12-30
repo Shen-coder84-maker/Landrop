@@ -1,0 +1,36 @@
+name: Release installers
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Publish GitHub Release with installer assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME}"
+          NOTES=".github/release-notes.md"
+          if [ -f ".github/release-notes-${TAG}.md" ]; then NOTES=".github/release-notes-${TAG}.md"; fi
+          ls -la dist/
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG exists, re-uploading assets..."
+            gh release upload "$TAG" dist/LanDrop.exe dist/LanDrop.apk --clobber
+          else
+            gh release create "$TAG" dist/LanDrop.exe dist/LanDrop.apk \
+              --title "LanDrop ${TAG}" \
+              --notes-file "$NOTES" \
+              --latest
+          fi
+          gh release view "$TAG" --json tagName,name,url,assets
